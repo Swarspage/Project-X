@@ -1,0 +1,19 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Swarspage/Project-X#readme",
+  "bugs": {
+    "url": "https://github.com/Swarspage/Project-X/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Swarspage/Project-X.git"
+  },
+  "author": "Swar S Shinde",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
