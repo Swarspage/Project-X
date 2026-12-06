@@ -1,16 +1,21 @@
 Here is a step-by-step requirements specification for a document ingestion, object storage, and dashboard system. It covers functional requirements, data and storage design, architecture/workflow, and non-functional requirements so you can move directly into technical design or sprint planning.
 
 Phase 1: Scanned Document & Manual Form Ingestion
+
 1.1 Document & Form Capture
 
 - Supported Formats: Accept scanned PDFs, multi-page TIFFs, and common image formats (JPEG, PNG) for scanned copies, alongside structured digital web/manual forms.
 - Batch & Single Upload: Allow users or automated batch jobs (e.g., folder watch or API upload) to submit single files or bulk batches with upload progress and error reporting.
 - Metadata Tagging at Ingestion: Capture upload metadata such as uploader_id, document_type, source_channel (scan vs. manual form), and received_timestamp.
+
+  
   1.2 Data Extraction & Validation
 - OCR & Form Parsing: Extract text, key-value pairs, and tabular data from scanned documents using OCR or document AI services; validate structured inputs directly from manual forms.
 - Confidence Scoring: Assign a confidence score to extracted fields so low-confidence fields can be flagged for review rather than silently corrupting data.
 - Human-in-the-Loop (HITL) Review Queue: Provide a review screen showing the scanned image side-by-side with extracted fields so operators can correct misread values and approve records before or after staging.
 - Schema & Business Validation: Enforce required fields, data types, date/numeric formats, and uniqueness or foreign-key rules before writing to the target database table.
+
+  
   1.3 Database Update & Auditability
 - Idempotency & Deduplication: Prevent duplicate rows on retries or re-uploads using file checksums (e.g., SHA-256) or business keys.
 - Upsert & Versioning: Support inserting new records and updating existing records cleanly (e.g., INSERT ... ON CONFLICT DO UPDATE or soft-versioning) while preserving audit history (created_at, updated_at, source_document_id, status).
