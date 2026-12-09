@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("./config/db");
 const routes = require("./routes");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 app.use(express.json());
@@ -17,16 +18,7 @@ app.get("/health/db", async (req, res) => {
 
 app.use("/api", routes);
 
-app.use((req, res) => {
-  res.status(404).json({ error: "Not found" });
-});
-
-app.use((err, req, res, next) => {
-  if (err.type === "entity.parse.failed") {
-    return res.status(400).json({ error: "Invalid JSON body" });
-  }
-  console.error(err);
-  res.status(500).json({ error: "Server error" });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
