@@ -69,7 +69,7 @@ async function createDocument({ file, sourceChannel }) {
       ],
     );
     const sub = await client.query(
-      "INSERT INTO claim_submissions (document_id) VALUES ($1) RETURNING id, status",
+      "INSERT INTO claim_submissions (document_id) VALUES ($1) RETURNING id, status, claim_id",
       [doc.rows[0].id],
     );
 
@@ -78,6 +78,7 @@ async function createDocument({ file, sourceChannel }) {
     return {
       document_id: doc.rows[0].id,
       submission_id: sub.rows[0].id,
+      claim_id: sub.rows[0].claim_id,
       status: sub.rows[0].status,
     };
   } catch (err) {
