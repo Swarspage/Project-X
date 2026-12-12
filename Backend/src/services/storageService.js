@@ -23,9 +23,13 @@ async function save(key, buffer) {
   await fs.writeFile(fullPath, buffer);
 }
 
+async function read(key) {
+  return fs.readFile(path.join(BACKEND_ROOT, key));
+}
+
 // Never throws. Used to clean up after a failed insert.
 async function remove(key) {
   await fs.unlink(path.join(BACKEND_ROOT, key)).catch(() => {});
 }
 
-module.exports = { BUCKET, buildKey, save, remove };
+module.exports = { BUCKET, buildKey, save, read, remove };
