@@ -1,8 +1,28 @@
+const submissionService = require("../services/submissionService");
 const extractionService = require("../services/extractionService");
 
-async function extract(req, res) {
-  const result = await extractionService.runExtraction(req.params.id);
-  res.json(result);
+async function list(req, res) {
+  const { status, page, limit } = req.query;
+  res.json(await submissionService.listSubmissions({ status, page, limit }));
 }
 
-module.exports = { extract };
+async function detail(req, res) {
+  res.json(await submissionService.getSubmission(req.params.id));
+}
+
+async function file(req, res) {
+  const { buffer, mimeType } = await submissionService.getFile(req.params.id);
+  res.set({
+    "Content-Type": mimeType,
+    "Content-Disposition": "inline",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "private, max-age=300",
+  });
+  res.send(buffer);
+}
+
+async function extract(req, res) {
+  res.json(await extractionService.runExtraction(req.params.id));
+}
+
+module.exports = { list, detail, file, extract };

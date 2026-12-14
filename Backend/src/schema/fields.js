@@ -37,8 +37,12 @@ function build() {
 
 const BY_SECTION = build();
 const SECTIONS = Object.keys(BY_SECTION).sort();
+const ORDERED = SECTIONS.flatMap((s) =>
+  BY_SECTION[s].map((f) => ({ section: s, ...f })),
+);
 
 module.exports = {
   SECTIONS,
   getFieldsBySection: () => BY_SECTION,
+  getOrderedFields: () => ORDERED,
 };
