@@ -37,6 +37,8 @@ function build() {
 
 const BY_SECTION = build();
 const SECTIONS = Object.keys(BY_SECTION).sort();
+
+// All fields in form order (A to F), each with its section attached
 const ORDERED = SECTIONS.flatMap((s) =>
   BY_SECTION[s].map((f) => ({ section: s, ...f })),
 );

@@ -1,5 +1,6 @@
 const submissionService = require("../services/submissionService");
 const extractionService = require("../services/extractionService");
+const reviewService = require("../services/reviewService");
 
 async function list(req, res) {
   const { status, page, limit } = req.query;
@@ -25,4 +26,8 @@ async function extract(req, res) {
   res.json(await extractionService.runExtraction(req.params.id));
 }
 
-module.exports = { list, detail, file, extract };
+async function updateFields(req, res) {
+  res.json(await reviewService.updateFields(req.params.id, req.body));
+}
+
+module.exports = { list, detail, file, extract, updateFields };
