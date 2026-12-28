@@ -206,12 +206,68 @@ Errors: `400`, `404` (unknown submission, or the file is missing from storage).
 
 When storage moves to S3 this endpoint will redirect to a short-lived pre-signed URL. Clients should keep using `file_url` from the detail response.
 
+### PATCH /api/submissions/:id/fields
+
+Save reviewer corrections or confirm extracted values. Only submissions with status `needs_review` can be reviewed.
+
+Request: JSON
+
+```json
+{
+  "changes": [
+    { "key": "policy_no", "value": "POLICY-123" },
+    { "key": "gender" }
+  ]
+}
+```
+
+- `key` must be a field in the form inventory.
+- Include `value` to correct a field. An empty string clears it.
+- Omit `value` to confirm the current AI/corrected value.
+- Yes/no, checkbox, choice and multi-choice values are checked against their allowed options.
+
+Response `200`:
+
+```json
+{
+  "submission_id": "ea69...",
+  "edited": 1,
+  "confirmed": 1,
+  "unreviewed_flagged": 24
+}
+```
+
+Corrections are stored separately from the raw AI value and written to `claim_audit_log`.
+
+Errors: `400` for invalid IDs, fields or values; `404` for an unknown submission; `409` if the submission is not `needs_review` or a requested field has not been extracted.
+
+---
+
+### POST /api/submissions/:id/approve
+
+Approve a reviewed submission. Every `unclear` field must have a `reviewed_at` timestamp. The API uses corrected values where supplied and otherwise uses the AI value, converts yes/no and checkbox values to booleans, writes one row to `insurance_claim_details`, changes status to `approved`, and adds an audit event—all in one database transaction.
+
+No request body is required.
+
+Response `200`:
+
+```json
+{
+  "submission_id": "ea69...",
+  "claim_id": "CLM-00000012",
+  "record_id": "9c1f...",
+  "status": "approved"
+}
+```
+
+Errors: `400` for a malformed ID; `404` if the submission does not exist; `409` if it is not awaiting review, still has unreviewed flagged fields, has no extracted fields, contains an invalid boolean value, or already has a final record.
+
+---
+
 ## Planned endpoints
 
 | Endpoint | Purpose |
 |---|---|
-| `PATCH /api/submissions/:id/fields` | Save reviewer corrections to `corrected_value` and write audit rows |
-| `POST /api/submissions/:id/approve` | Copy final values into `insurance_claim_details`, convert types, set status `approved` |
 | `GET /api/claims` | Dashboard table with server-side pagination, sorting, search and filters |
 | `GET /api/claims/:id` | One approved record with its scan |
 | `GET /api/claims/export` | CSV export of the filtered table |

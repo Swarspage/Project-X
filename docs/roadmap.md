@@ -14,38 +14,28 @@
 | Gemini extractor with per-section JSON schema, retries and value cleaning | Done |
 | Extraction API with staging save and review flags | Done |
 | Review API, read side: list, detail, scan file | Done |
+| Review API, write side: correct/confirm fields with audit trail | Done |
+| Approval API: validate review state and write final claim row transactionally | Done |
+| React submissions page: upload, filter, paginate and start extraction | Done |
+| React review page: view scan, edit/confirm fields and approve | Done |
 | Extraction accuracy test script and a first set of results | Done, see [extraction-testing.md](extraction-testing.md) |
 
 ## Next, in order
 
-### 1. Reviewer write side
-
-- `PATCH /api/submissions/:id/fields`: save corrections to `corrected_value`, set `reviewed_at`, write `claim_audit_log` rows with old and new values.
-- `POST /api/submissions/:id/approve`: in one transaction, copy each field's final value (the correction if present, otherwise the model's value) into one `insurance_claim_details` row. Convert `yes` and `checked` to `true`, `no` and `unchecked` to `false`, and blank to `NULL`. Copy `claim_id`. Set status `approved` and write an audit row.
-- Optional rule: block approval while any highlighted field has not been confirmed or edited.
-- Decide how to handle a rejected or unreadable form.
-
-### 2. React screens
-
-- Submissions list with status filter and counts of fields to check.
-- Review screen: scan on the left, all fields on the right grouped by form section, highlighted fields first, edit in place, approve button.
-- Upload screen with progress and error messages.
-- Show a clear "processing" state while extraction runs. Configure CORS in the backend.
-
-### 3. Dashboard
+### 1. Dashboard and export
 
 - Summary figures: total records, waiting for review, failed, recent volume.
 - Records table from `insurance_claim_details` with server-side pagination, sorting, multi-column search and filters (date range, status, TPA ID, policy number).
 - Record detail with the scan.
 - CSV and Excel export of the filtered view.
 
-### 4. Access control
+### 2. Access control
 
 - Login and roles. Restrict view, edit, approve, export and scan access.
 - Fill `uploaded_by`, `reviewed_by` and `approved_by`.
 - Mask personal data in logs.
 
-### 5. Extraction quality
+### 3. Extraction quality
 
 - Test on more forms, with different handwriting and photo quality.
 - Rerun with a larger model when it is available.
@@ -53,13 +43,16 @@
 - Add cross-field checks as review signals.
 - Convert TIFF input to PNG or JPEG before extraction.
 
-### 6. Production hardening
+### 4. Intake and production hardening
 
+- Bulk file upload.
+- Poll an explicitly configured incoming folder for new files; do not treat the stored `uploads/` folder as the intake source.
+- Detect amended/resubmitted forms while preserving history. Admission/discharge dates can help identify candidates, but should be combined with claim or patient identifiers and reviewed before an older submission is superseded.
 - Job queue with retries and timeouts, so extraction does not run inside the HTTP request and a restart cannot leave a submission in `processing`.
 - S3 storage with pre-signed URLs, encryption and lifecycle rules.
 - Logging with a correlation id, metrics (upload count, extraction failures, review backlog), health checks and alerts.
 - Automated tests. Docker Compose for PostgreSQL. A basic CI run.
-- Streaming uploads for large batches, batch upload and folder watch.
+- Streaming uploads for large batches.
 
 ## Open questions for the reviewer
 

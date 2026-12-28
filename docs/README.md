@@ -1,6 +1,6 @@
 # Project documentation
 
-Insurance claim form processing system: scan a handwritten claim form, extract its fields with AI, let a person review them, store the approved result in PostgreSQL, and show it on a dashboard.
+Insurance claim form processing system: scan a handwritten claim form, extract its fields with AI, let a person review and approve them, then store the approved result in PostgreSQL. Dashboard and export are planned.
 
 | Document | What it covers |
 |---|---|
@@ -14,7 +14,7 @@ Insurance claim form processing system: scan a handwritten claim form, extract i
 
 ## Project status
 
-Backend through the review API is built and tested with fake forms. The reviewer write side (corrections and approve), the React screens, the dashboard and login are not built yet. See [roadmap.md](roadmap.md).
+The backend supports upload, extraction, review/correction, and approval. The React app has a submissions page and a scan-and-fields review page. Dashboard/export, authentication, bulk upload, and incoming-folder polling are not implemented yet. See [roadmap.md](roadmap.md).
 
 ## Ground rule
 

@@ -74,17 +74,17 @@ Staging area. One row per field per submission. This is what the reviewer works 
 | corrected_value | text, nullable | The reviewer's edit |
 | confidence_flag | text | `clear`, `unclear`, `empty` |
 | confidence_score | numeric, nullable | Unused with Gemini, reserved for providers that return scores |
-| reviewed_by, reviewed_at | uuid, timestamptz | Set when a reviewer saves a correction |
+| reviewed_by, reviewed_at | uuid, timestamptz | `reviewed_at` is set when a reviewer confirms or corrects a field. `reviewed_by` awaits authentication/user identity. |
 
 Unique on `(submission_id, field_key)`, so running extraction again updates rows and never duplicates them.
 
 ### insurance_claim_details
 
-The final table. One row per approved form. Rows are created only by the approve step (planned). Nothing writes here yet.
+The final table. One row per approved form. The approval API writes a row here only after review checks pass.
 
 | Column group | Columns | Type |
 |---|---|---|
-| System | `id` (uuid, PK), `claim_id` (unique), `submission_id` (unique, FK), `approved_by`, `approved_at`, `created_at`, `updated_at` | |
+| System | `id` (uuid, PK), `claim_id` (unique), `submission_id` (unique, FK), `approved_by` (currently unset), `approved_at`, `created_at`, `updated_at` | |
 | Section A | 13 columns: policy, certificate, TPA ID, insured name parts, address, city, state, pin, phone, email | text |
 | Section B | 10 columns: other insurance, previous hospitalisation, diagnosis | text, with 3 booleans |
 | Section C | 19 columns: hospitalised person's details, relationship, gender, occupation | text |

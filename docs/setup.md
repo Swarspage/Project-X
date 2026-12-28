@@ -92,13 +92,17 @@ See [extraction-testing.md](extraction-testing.md) for the answers file format.
 
 ## 8. Frontend
 
+Start the backend in a separate terminal first, then:
+
 ```bash
 cd Frontend/my-react-app
 npm install
 npm run dev
 ```
 
-The React app is a scaffold only. CORS is not configured yet. When the app starts calling the API, add the `cors` package to the backend and allow the Vite origin.
+Open the local URL printed by Vite (usually `http://localhost:5173`). The Vite development server proxies `/api` requests to `http://localhost:3000`, so CORS is not needed for this local setup.
+
+The current frontend includes a submissions page (upload, filter, paginate and start extraction) and a review page (view the scan, correct or confirm extracted fields, and approve). The dashboard and export are not implemented yet.
 
 ## Git-ignored folders
 

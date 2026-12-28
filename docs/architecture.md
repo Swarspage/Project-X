@@ -12,7 +12,7 @@ The system turns a scanned or photographed handwritten claim form into one revie
 | Database | PostgreSQL, accessed with `pg`, schema managed by `node-pg-migrate` |
 | AI extraction | Google Gemini through `@google/genai` |
 | File storage | Local disk now, S3 planned |
-| Frontend | React, Vite, Tailwind (scaffold only) |
+| Frontend | React, Vite, Tailwind, React Router |
 
 ## Pipeline
 
@@ -23,12 +23,13 @@ flowchart LR
   C --> D[Extract with Gemini<br>6 section calls]
   D --> E[(field_extractions<br>staging with flags)]
   E --> F[Human review<br>scan beside fields]
-  F --> G[Approve]
-  G --> H[(insurance_claim_details<br>one row per form)]
-  H --> I[Dashboard and export]
+  F --> G[Correct or confirm<br>audit changes]
+  G --> H[Approve]
+  H --> I[(insurance_claim_details<br>one row per form)]
+  I --> J[Dashboard and export]
 ```
 
-Built: upload, extract, review API (read side). Planned: corrections, approve, review screens, dashboard, export.
+Built: upload, extraction, review APIs, corrections, approval, and basic React submissions/review pages. Planned: dashboard and export.
 
 ## Submission status lifecycle
 
@@ -39,7 +40,7 @@ stateDiagram-v2
   failed --> processing: retry
   processing --> needs_review: all sections saved
   processing --> failed: error
-  needs_review --> approved: approve (planned)
+  needs_review --> approved: human approves
 ```
 
 Moving a submission to `processing` is done with a conditional `UPDATE ... WHERE status IN ('uploaded','failed')`. Only one request can win, so two clicks cannot start two extractions.
@@ -51,6 +52,7 @@ Moving a submission to `processing` is done with a conditional `UPDATE ... WHERE
 3. **Raw values are kept.** `raw_value` is what the model returned. A reviewer's edit goes to `corrected_value`. Nothing is overwritten, so changes can be audited.
 4. **Each external dependency sits behind one module.** Gemini is used only in `geminiExtractor.js`. File storage is used only in `storageService.js`. Replacing either touches one file.
 5. **All-or-nothing writes.** The upload inserts into `documents` and `claim_submissions` in one transaction. Extraction saves all six sections in one transaction.
+6. **Approval is explicit.** The approval API refuses submissions that are not `needs_review` or still have unreviewed `unclear` fields. It copies the corrected value when present, otherwise the raw extraction, into the final table in a transaction.
 
 ## Backend layers
 
@@ -90,7 +92,11 @@ Backend/
       submissionService.js         list, detail and file read for review
     middleware/                    upload.js, errorHandler.js
     utils/                         AppError.js, isUuid.js
-Frontend/my-react-app/             React scaffold
+Frontend/my-react-app/
+  src/api.js                       fetch wrapper for backend endpoints
+  src/pages/
+    SubmissionsPage.jsx            upload, filter, paginate, extract
+    ReviewPage.jsx                 view scan, edit/confirm fields, approve
 docs/                              this documentation
 ```
 
@@ -131,8 +137,10 @@ The verify rule exists because testing showed the model returning wrong tick val
 
 ## Known limitations
 
+- The React UI covers submission upload/list and review/approval, but there is no dashboard or export yet.
+- No authentication yet. Anyone who can reach the server can read scans or use the review APIs.
+- Bulk upload and automatic polling of an incoming folder are not implemented.
 - Extraction runs inside the HTTP request. A job queue is needed for batches and to survive restarts.
 - A server restart during extraction leaves the submission in `processing`. Manual reset is documented in [setup.md](setup.md).
-- No authentication yet. Anyone who can reach the server can read scans.
 - TIFF files are accepted at upload but cannot be extracted yet. Gemini does not take TIFF as image input.
 - Files are read fully into memory, with a 10 MB limit.
