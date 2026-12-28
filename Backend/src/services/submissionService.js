@@ -3,7 +3,6 @@ const storage = require("./storageService");
 const AppError = require("../utils/AppError");
 const isUuid = require("../utils/isUuid");
 const { getOrderedFields } = require("../schema/fields");
-const approvalService = require("../services/approvalService");
 
 const STATUSES = [
   "uploaded",
